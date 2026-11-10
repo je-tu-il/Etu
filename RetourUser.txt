@@ -1,0 +1,50 @@
+====================================================================
+DOSSIER CONTENTIEUX ÉTUDIANT : JULES REYMOND c/ UNIVERSITÉ DE LORRAINE
+Projet : Etu (E:\Reste\PROJET_PERSO\08_ARCHIVES_ET_DIVERS\Etu)
+Date de mise à jour : 04 Novembre 2026
+====================================================================
+
+--- BILAN SYNTHÉTIQUE : CE QUE L'ON REPROCHE EXACTEMENT À L'IUT ---
+
+1. CESSATION UNILATÉRALE DES VACATIONS POUR MOTIF BUDGÉTAIRE ("PLUS D'ARGENT") :
+   - Contrat signé pour 12 mois fermes (01/09/2025 au 31/08/2026 - Réf SIHAM UL0000219018).
+   - Arrêt soudain des heures fin janvier 2026 au motif verbal que l'Université n'a plus de budget.
+   - En droit public administratif, les contraintes budgétaires internes de l'administration sont STRICTEMENT INOPPOSABLES à un agent public titulaire d'un engagement signé.
+   - Carence fautive privant l'étudiant d'activité et de revenus jusqu'au terme légal du contrat (base 100h second semestre = 1 325,50 €).
+   - Manquement à l'obligation d'information préalable / absence de préavis (106,00 €).
+
+2. NON-RESPECT DU TAUX HORAIRE CONTRACTUEL (MAJORATION DE 1,4% IMPAYÉE) :
+   - L'article 2 du contrat stipule un taux horaire basé sur le SMIC brut majoré de 1,4% (soit 12,05 € brut/h) + 10% congés payés.
+   - Les 45 heures effectuées et liquidées sur les 3 bulletins ENSAP (janvier, février, mars 2026) ont toutes été payées au SMIC sec de 11,88 €, omettant délibérément la majoration.
+   - Régularisation due : 8,42 € brut.
+
+3. RÉTENTION ILLÉGALE ET PROLONGÉE DE L'ATTESTATION FRANCE TRAVAIL (>8 MOIS) :
+   - Le contrat est officiellement parvenu à son terme légal le 31 août 2026.
+   - Malgré les relances écrites répétées (février, mars, juin 2026), l'Université n'a jamais délivré l'attestation France Travail obligatoire, bloquant l'accès aux droits et allocations chômage.
+   - Faute lourde de service public ouvrant droit à réparation (Jurisprudence Conseil d'État CE, Ass., 13 nov. 2013, n° 357492 : 600,00 € net).
+
+4. SOUS-RÉMUNÉRATION OFFICIEUSE VIA LA "RÈGLE DES 15 MINUTES" (LEVIER DE NÉGOCIATION) :
+   - Pratique consistant à ne compter que 15 min de vacation pour chaque heure de présence obligatoire en amphi (soit ~3 €/h, 25% du SMIC).
+   - Clause inexistante dans le contrat signé.
+   - Tout temps de présence sous subordination constitue du travail effectif (art. L. 711-1 CGFP) passible de requalification intégrale devant le Tribunal Administratif.
+
+5. PRÉJUDICE MORAL, FINANCIER ET RÉSISTANCE ABUSIVE :
+   - 8 mois d'inertie totale des services RH et de la Mission Handicap, détresse économique imposée à un étudiant (800,00 € net).
+
+TOTAL RÉCLAMÉ À TITRE AMIABLE : 2 839,92 €
+(Plafond LRAR : 2 839,92 € | Zone accord cible : 1 500 € à 1 900 € net | Plancher absolu : 1 000 € net)
+
+
+--- ACTIONS ET MODIFICATIONS APPORTÉES ---
+(Cochez [x] chaque point une fois que vous l'avez testé et validé)
+
+[ ] Recalibrage factuel et comptable des créances : suppression de la demande de rappel sur sept./oct. 2025 (confirmés payés sur le bulletin de janvier 2026 via le code "09 11 25" pour 30h).
+[ ] Nouveau total réclamé recalibré à 2 839,92 € (au lieu de 3 435,50 €) fondé sur 5 postes inattaquables.
+[ ] Mise à jour du document officiel Word (Mise_en_Demeure_Universite_Lorraine.docx) avec les 5 postes et la mention de la cessation unilatérale pour motif budgétaire inopposable.
+[ ] Génération et mise à jour du PDF officiel haute fidélité (Mise_en_Demeure_Universite_Lorraine.pdf) synchronisé dans le dossier d'envoi.
+[ ] Mise à jour du texte du courriel d'accompagnement (DOSSIER_A_ENVOYER_PAR_MAIL\A_LIRE_EN_PREMIER_TEXTE_DU_MAIL.txt) avec le motif exact.
+[ ] Mise à jour des documents de doctrine et de négociation (Mise_en_Demeure_Universite_Lorraine.md et Strategie_Avocat_et_Negociation.md).
+[ ] Mise à jour de l'interface web (index.html) : intégration complète des 5 onglets (Mise en demeure, Calculateur interactif avec recalcul dynamique, Bordereau des 10 pièces avec prévisualisation modale, Guide tactique d'avocat avec script d'appel, Tuto pas-à-pas).
+[ ] Mise à jour des endpoints du serveur web (server.py) pour accepter les nouveaux paramètres de calcul dynamique (/api/calculate).
+[ ] Validation de la suite de tests automatisés (discover tests/ : 6 tests exécutés avec succès).
+====================================================================

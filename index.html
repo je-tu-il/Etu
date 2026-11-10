@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossier Contentieux — Jules REYMOND c/ Université de Lorraine</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border text-sm font-medium"></div>
+
+    <!-- Modal Visionneuse de document -->
+    <div id="previewModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex flex-col items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90">
+                <div class="flex items-center gap-3">
+                    <span id="modalIcon" class="text-xl">📄</span>
+                    <div>
+                        <h3 id="modalTitle" class="font-bold text-white text-base">Pièce justificative</h3>
+                        <p id="modalSub" class="text-xs text-slate-400">Aperçu direct du document</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a id="modalDownloadBtn" href="#" target="_blank" download class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+                        ⬇️ Télécharger
+                    </a>
+                    <button onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-950/60 hover:text-red-400 text-slate-400 transition">
+                        ✕
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-950 p-2 overflow-auto flex items-center justify-center">
+                <iframe id="modalFrame" class="w-full h-full rounded-lg border-0 hidden"></iframe>
+                <img id="modalImg" class="max-w-full max-h-full object-contain rounded-lg hidden shadow-lg" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-600 flex items-center justify-center shadow-lg shadow-rose-500/20 font-bold text-lg text-white">
+                    ⚖️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-black tracking-tight text-white">DOSSIER CONTENTIEUX ÉTUDIANT</h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Cessation Unilatérale
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">Jules REYMOND c/ Université de Lorraine (IUT Nancy-Charlemagne) • Contrat SIHAM n° UL0000219018</p>
+                </div>
+            </div>
+
+            <!-- Quick Action Toolbar -->
+            <div class="flex items-center flex-wrap gap-2">
+                <button onclick="openMailFolder()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white transition shadow-lg shadow-amber-600/20">
+                    <span>📂</span>
+                    <span>Dossier Mail (Pièces)</span>
+                </button>
+                <button onclick="openPdfDocument()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition shadow-lg shadow-rose-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Ouvrir PDF</span>
+                </button>
+                <a href="/download/pdf" target="_blank" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-rose-300 transition border border-rose-900/50">
+                    <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Télécharger .PDF</span>
+                </a>
+                <button onclick="openWordDocument()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition shadow-lg shadow-indigo-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    <span>Ouvrir dans Word</span>
+                </button>
+                <a href="/download/docx" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition border border-slate-700">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Télécharger .DOCX</span>
+                </a>
+                <button onclick="generateDocx()" id="btnRegen" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition border border-slate-700">
+                    <svg id="regenSpinner" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Régénérer</span>
+                </button>
+                <button onclick="window.print()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition border border-slate-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Imprimer</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- KPI Cards Summary -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+            <!-- Total Réclamé -->
+            <div class="bg-gradient-to-br from-rose-950/40 to-slate-900 border border-rose-900/40 rounded-2xl p-4 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-rose-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between text-xs text-rose-300 font-semibold mb-1">
+                    <span>TOTAL RÉCLAMÉ (LRAR)</span>
+                    <span>💰</span>
+                </div>
+                <div class="text-2xl font-black text-rose-400" id="kpiTotal">2 839,92 €</div>
+                <p class="text-[11px] text-slate-400 mt-1">5 postes (majoration 1,4%, privation d'activité, France Travail, préjudice)</p>
+            </div>
+
+            <!-- Accord amiable cible -->
+            <div class="bg-gradient-to-br from-emerald-950/40 to-slate-900 border border-emerald-900/40 rounded-2xl p-4 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between text-xs text-emerald-300 font-semibold mb-1">
+                    <span>ACCORD AMIABLE CIBLE</span>
+                    <span>🤝</span>
+                </div>
+                <div class="text-2xl font-black text-emerald-400">1 500 — 1 900 €</div>
+                <p class="text-[11px] text-slate-400 mt-1">Protocole transactionnel (Art. 2044 Code civil) + Attestation FT</p>
+            </div>
+
+            <!-- Recours TA Nancy -->
+            <div class="bg-gradient-to-br from-amber-950/40 to-slate-900 border border-amber-900/40 rounded-2xl p-4 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between text-xs text-amber-300 font-semibold mb-1">
+                    <span>RECOURS TA NANCY (R. 421-1 CJA)</span>
+                    <span>🏛️</span>
+                </div>
+                <div class="text-2xl font-black text-amber-400" id="kpiJours">-- jours</div>
+                <p class="text-[11px] text-slate-400 mt-1" id="kpiDateLimite">Date limite : 04/01/2027</p>
+            </div>
+
+            <!-- Pièces jointes -->
+            <div class="bg-gradient-to-br from-indigo-950/40 to-slate-900 border border-indigo-900/40 rounded-2xl p-4 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between text-xs text-indigo-300 font-semibold mb-1">
+                    <span>BORDEREAU DE PIÈCES</span>
+                    <span>📁</span>
+                </div>
+                <div class="text-2xl font-black text-indigo-400">10 Pièces</div>
+                <p class="text-[11px] text-slate-400 mt-1">Contrats, fiches paie ENSAP, mails, consignes, RIB</p>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs Bar -->
+        <nav class="flex items-center gap-2 border-b border-slate-800 pb-2 no-print overflow-x-auto">
+            <button onclick="switchTab('lettre')" id="tab-lettre" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
+                <span>📜</span>
+                <span>La Mise en Demeure</span>
+            </button>
+            <button onclick="switchTab('calculateur')" id="tab-calculateur" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800">
+                <span>⚖️</span>
+                <span>Calculateur Juridique</span>
+            </button>
+            <button onclick="switchTab('pieces')" id="tab-pieces" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800">
+                <span>📁</span>
+                <span>Bordereau des Pièces (10)</span>
+            </button>
+            <button onclick="switchTab('strategie')" id="tab-strategie" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800">
+                <span>🎯</span>
+                <span>Guide Tactique & Négociation</span>
+            </button>
+            <button onclick="switchTab('tuto')" id="tab-tuto" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800">
+                <span>🚀</span>
+                <span>Tuto Démarche (Pas à Pas)</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1 : LA MISE EN DEMEURE -->
+        <div id="content-lettre" class="tab-content space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl relative">
+                <!-- Action inside letter -->
+                <div class="flex items-center justify-between pb-6 border-b border-slate-800 mb-6 no-print">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Texte officiel intégral prêt pour envoi LRAR & Email
+                    </span>
+                    <button onclick="copyLetterToClipboard()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+                        📋 <span>Copier le texte complet</span>
+                    </button>
+                </div>
+
+                <!-- Letter Header (Parties) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 text-sm">
+                    <!-- Expéditeur -->
+                    <div class="bg-slate-950/60 p-5 rounded-2xl border border-slate-800/80">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">EXPÉDITEUR :</span>
+                        <div class="mt-2 text-slate-200 space-y-1">
+                            <p class="font-bold text-base text-white">Monsieur Jules REYMOND</p>
+                            <p>8, rue Jean Jaurès, 54390 FROUARD</p>
+                            <p>Tél. : <a href="tel:0632118274" class="text-indigo-400 hover:underline">06 32 11 82 74</a></p>
+                            <p>Courriels : <span class="text-slate-300">jules.reymond0509@gmail.com</span> / <span class="text-slate-300">jules.reymond9@etu.univ-lorraine.fr</span></p>
+                            <div class="pt-2 text-xs font-mono text-slate-400 space-y-0.5">
+                                <p>NIR : <span class="text-slate-300">1 07 09 54 395 473 35</span></p>
+                                <p>Contrat SIHAM : <span class="text-amber-300 font-bold">UL0000219018</span> (CT Étudiant n° 69648)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Destinataire -->
+                    <div class="bg-slate-950/60 p-5 rounded-2xl border border-slate-800/80">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-400">DESTINATAIRE :</span>
+                        <div class="mt-2 text-slate-200 space-y-1">
+                            <p class="font-bold text-base text-white">À l'attention de Madame la Présidente</p>
+                            <p class="font-semibold text-rose-300">Université de Lorraine — Direction de l'Établissement</p>
+                            <p>34, cours Léopold – CS 25233</p>
+                            <p>54052 NANCY CEDEX</p>
+                            <p class="pt-3 text-xs italic text-slate-400">Fait à Frouard, le 4 novembre 2026</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Copies -->
+                <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800 text-xs text-slate-400 mb-8 space-y-1">
+                    <span class="font-bold text-slate-300 uppercase tracking-wider">Copies transmises pour information par voie électronique et postale :</span>
+                    <p>• Monsieur le Directeur de la Modernisation et de la Gestion des RH (Université de Lorraine)</p>
+                    <p>• Direction des Affaires Juridiques (DAJ) de l'Université de Lorraine</p>
+                    <p>• Mission Handicap Étudiante (IUT Nancy Charlemagne – Mmes Decker, Marteau et Duban)</p>
+                </div>
+
+                <!-- Objet -->
+                <div class="border-l-4 border-rose-500 pl-4 py-2 mb-8 bg-rose-500/5 rounded-r-xl">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-400">OBJET DE LA MISE EN DEMEURE :</span>
+                    <ol class="mt-2 text-sm text-slate-200 list-decimal list-inside space-y-1 font-medium">
+                        <li>Régularisation de la majoration contractuelle de 1,4 % sur les 45 heures liquidées (bulletins janvier, février, mars 2026).</li>
+                        <li>Demande préalable indemnitaire consécutive à la cessation unilatérale des vacations pour motif budgétaire inopposable et à la privation d'activité jusqu'au terme du CDD n° UL0000219018 (31 août 2026).</li>
+                        <li>Sommation de délivrance sous astreinte de l'attestation France Travail, du certificat de travail et du solde de tout compte.</li>
+                        <li>Réparation intégrale des préjudices matériels, financiers et moraux subis par l'agent.</li>
+                    </ol>
+                </div>
+
+                <!-- Letter Body Content -->
+                <div class="prose prose-invert max-w-none text-slate-300 space-y-6 text-sm leading-relaxed" id="letterTextRender">
+                    <p>Madame la Présidente,</p>
+                    <p>Par le présent courrier, j'entends porter officiellement et solennellement à votre connaissance les manquements d'une gravité exceptionnelle commis par les services de l'Université de Lorraine (Mission Handicap et Direction des Ressources Humaines) dans l'exécution de mon contrat de recrutement d'étudiant vacataire, et solliciter le règlement intégral et immédiat des créances et indemnités qui me sont légitimement dues.</p>
+                    <p class="p-3 bg-amber-500/10 border-l-4 border-amber-500 rounded-r-xl text-amber-200 text-xs">
+                        Le présent acte constitue une <strong>mise en demeure formelle faisant courir les intérêts moratoires au taux légal</strong> en application de l'article 1231-6 du Code civil, ainsi qu'une <strong>demande préalable d'indemnisation liant le contentieux</strong> conformément aux dispositions de l'article R. 421-1 du Code de justice administrative.
+                    </p>
+
+                    <!-- Section I -->
+                    <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2">I. RAPPEL DES FAITS ET CARENCE DE L'ADMINISTRATION</h3>
+                    <p>Suivant contrat d'engagement d'étudiant vacataire référencé sous le numéro SIHAM n° <strong>UL0000219018</strong> (CT n° 69648), conclu en application des articles L. 811-2 et D. 811-1 à D. 811-9 du Code de l'éducation et du décret n° 2017-963 du 10 mai 2017, j'ai été recruté par l'Université de Lorraine afin d'exercer des fonctions d'accompagnement et de prise de notes au profit d'étudiants en situation de handicap pour l'année universitaire 2025-2026.</p>
+                    <blockquote class="border-l-4 border-indigo-500 pl-4 py-1 italic bg-indigo-500/5 rounded-r text-indigo-200">
+                        Aux termes de l'Article 1er de ce contrat signé le 20 octobre 2025 :<br>
+                        « Le présent contrat prend effet à compter du 1er septembre 2025 et prend fin le 31 août 2026. »
+                    </blockquote>
+                    <p>J'ai rigoureusement accompli ma mission dès mi-septembre 2025 avec présence assidue en amphi, rédaction et dépôt régulier sous 48h des supports de cours sur la plateforme BU'L. Pourtant, la gestion administrative par vos services a été marquée par quatre irrégularités manifestes :</p>
+                    <ul class="list-disc list-inside space-y-2 pl-2">
+                        <li><strong>Cessation unilatérale de l'attribution des vacations pour prétendu motif budgétaire :</strong> À compter de la fin janvier 2026, la Mission Handicap a subitement cessé de me confier la moindre heure de vacation en m'indiquant oralement ne plus avoir de budget (« plus d'argent »), me privant d'activité pour l'intégralité du second semestre alors même que mon contrat d'engagement courait de plein droit jusqu'au 31 août 2026.</li>
+                        <li><strong>Non-respect du taux horaire contractuel (omission de la majoration de 1,4 %) :</strong> Les 45 heures liquidées sur mes bulletins ENSAP de janvier 2026 (30h au titre de sept/oct/nov 2025), février 2026 (10h au titre de nov/déc 2025) et mars 2026 (5h au titre de janvier 2026) ont toutes été rémunérées au taux sec de 11,88 € sans la majoration contractuelle de <strong>1,4 %</strong> prévue à l'article 2.</li>
+                        <li><strong>Rétention prolongée de l'attestation France Travail :</strong> Absence totale de délivrance de l'attestation France Travail, du certificat de travail et du solde de tout compte malgré les relances des 2 février, 12 mars et 24 juin 2026.</li>
+                        <li><strong>Silence fautif de plus de 8 mois :</strong> Inertie totale abandonnant un étudiant dans la précarité.</li>
+                    </ul>
+
+                    <!-- Section II -->
+                    <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2 pt-4">II. FONDEMENTS JURIDIQUES DES MANQUEMENTS DE L'ÉTABLISSEMENT</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+                            <span class="font-bold text-indigo-400 block mb-1">1. Inopposabilité des motifs budgétaires & Privation d'activité</span>
+                            <p>En liant l'étudiant par un contrat ferme d'un an, l'établissement public a l'obligation d'exécuter loyalement ses engagements. Les difficultés budgétaires internes sont inopposables à un agent public. Cesser unilatéralement les vacations ouvre droit à la réparation intégrale de la perte de rémunération jusqu'au 31 août 2026 (<strong>CE, 20 mars 1996, n° 143588</strong>).</p>
+                        </div>
+                        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+                            <span class="font-bold text-indigo-400 block mb-1">2. Majoration contractuelle 1,4% (Art. 2 Contrat)</span>
+                            <p>L'article 2 stipule le SMIC majoré de 1,4% + 10% CP. L'application du taux sec de 11,88 € sur les 45h liquidées constitue un manquement contractuel engageant la responsabilité directe de l'Université.</p>
+                        </div>
+                        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+                            <span class="font-bold text-indigo-400 block mb-1">3. Illégalité de la « règle des 15 minutes » (Art. L. 711-1 CGFP)</span>
+                            <p>Clause absente du contrat. Payer 15 min pour 1h de cours obligatoire revient à rémunérer à 3 €/h (25% du SMIC). Temps de présence sous subordination = temps de travail effectif requalifiable au TA.</p>
+                        </div>
+                        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+                            <span class="font-bold text-indigo-400 block mb-1">4. Rétention de l'attestation France Travail (CE Ass., 13 nov. 2013, n° 357492)</span>
+                            <p>Obligation légale d'ordre public (Art. L. 5424-1 Code du travail). Le retard fautif de plus de 8 mois bloque l'ouverture des droits chômage et justifie une condamnation sous astreinte de 50 €/jour (Art. L. 521-3 CJA).</p>
+                        </div>
+                    </div>
+
+                    <!-- Section III -->
+                    <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2 pt-4">III. ÉTAT LIQUIDATIF DÉTAILLÉ DES CRÉANCES (2 839,92 €)</h3>
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-950 text-slate-300 uppercase tracking-wider font-semibold">
+                                <tr>
+                                    <th class="p-3 border-b border-slate-800">Poste de créance</th>
+                                    <th class="p-3 border-b border-slate-800">Fondement & Modalité de calcul</th>
+                                    <th class="p-3 border-b border-slate-800 text-right">Montant réclamé</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60 font-mono">
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-3 font-sans font-medium text-slate-200">1. Régularisation majoration contractuelle 1,4%</td>
+                                    <td class="p-3 text-slate-400">45 h liquidées x (12,05 € - 11,88 €) + 10% CP</td>
+                                    <td class="p-3 text-right font-bold text-amber-300">8,42 € brut</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-3 font-sans font-medium text-slate-200">2. Indemnité d'interruption d'activité soudaine</td>
+                                    <td class="p-3 text-slate-400">Manquement à l'obligation d'information préalable (arrêt fin janv. 2026)</td>
+                                    <td class="p-3 text-right font-bold text-amber-300">106,00 € brut</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-3 font-sans font-medium text-slate-200">3. Préjudice privation d'activité jusqu'au 31/08/2026</td>
+                                    <td class="p-3 text-slate-400">Jurisprudence CE 20 mars 1996 (base 100 h second semestre)</td>
+                                    <td class="p-3 text-right font-bold text-rose-300">1 325,50 € brut</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-3 font-sans font-medium text-slate-200">4. D&I Rétention documents sociaux France Travail</td>
+                                    <td class="p-3 text-slate-400">Faute lourde privation droits chômage (CE 13 nov. 2013)</td>
+                                    <td class="p-3 text-right font-bold text-rose-300">600,00 € net</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-3 font-sans font-medium text-slate-200">5. D&I Préjudice moral & financier</td>
+                                    <td class="p-3 text-slate-400">Précarité imposée, 8 mois de silence administratif abusif</td>
+                                    <td class="p-3 text-right font-bold text-rose-300">800,00 € net</td>
+                                </tr>
+                                <tr class="bg-rose-500/10 text-rose-400 font-bold text-sm">
+                                    <td colspan="2" class="p-3 font-sans uppercase">TOTAL GÉNÉRAL RÉCLAMÉ À TITRE AMIABLE :</td>
+                                    <td class="p-3 text-right text-base text-rose-300">2 839,92 €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Section IV & V -->
+                    <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2 pt-4">IV. SOMMATION & CONCLUSIONS SOUS 15 JOURS</h3>
+                    <p>Sommation sous 15 jours de délivrer l'attestation France Travail, le certificat de travail et le reçu pour solde de tout compte sous astreinte de 50,00 € par jour de retard (Art. L. 521-3 CJA).</p>
+                    <p>En l'absence de protocole transactionnel écrit (Art. 2044 Code civil) ou de règlement intégral sous 15 jours : saisine immédiate du Tribunal Administratif de Nancy en référé-provision (L. 521-4 CJA), référé mesures utiles (L. 521-3 CJA) et indemnisation au fond, avec demande de 1 000,00 € au titre des frais d'avocat (L. 761-1 CJA).</p>
+                    
+                    <div class="pt-6 border-t border-slate-800 flex justify-between items-end">
+                        <div class="text-xs text-slate-400">
+                            <p class="font-bold text-slate-300">Bordereau :</p>
+                            <p>5 pièces principales jointes au courrier postal & email.</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-white">Jules REYMOND</p>
+                            <p class="text-xs text-slate-400 italic">Signature manuelle apposée sur l'original LRAR</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2 : CALCULATEUR JURIDIQUE INTERACTIF -->
+        <div id="content-calculateur" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span>⚖️</span>
+                        <span>Simulateur & Calculateur d'Indemnisation Juridique</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Ajustez les paramètres pour recalculer en temps réel les indemnités et les délais légaux de forclusion.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Formulaire paramètres -->
+                    <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4 text-xs">
+                        <h3 class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">Paramètres de Calcul</h3>
+                        
+                        <div>
+                            <label class="block text-slate-400 mb-1">Heures liquidées (S1) :</label>
+                            <input type="number" id="inp_paid" value="45" step="1" oninput="recalc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono focus:border-indigo-500 focus:outline-none">
+                            <span class="text-[10px] text-slate-500">Payées sans majoration (janv., févr., mars 2026)</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-400 mb-1">Taux SMIC brut horaire (€) :</label>
+                            <input type="number" id="inp_smic" value="11.88" step="0.01" oninput="recalc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-400 mb-1">Majoration contractuelle (%) :</label>
+                            <input type="number" id="inp_maj" value="1.4" step="0.1" oninput="recalc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono focus:border-indigo-500 focus:outline-none">
+                            <span class="text-[10px] text-slate-500">Stipulée à l'Art. 2 du contrat SIHAM</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-400 mb-1">Heures non attribuées S2 (base préjudice) :</label>
+                            <input type="number" id="inp_cdd" value="100" step="5" oninput="recalc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono focus:border-indigo-500 focus:outline-none">
+                            <span class="text-[10px] text-slate-500">Privation d'activité jusqu'au 31 août 2026</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-400 mb-1">Dommages rétention France Travail (€) :</label>
+                            <input type="number" id="inp_docs" value="600" step="50" oninput="recalc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-400 mb-1">Dommages préjudice moral & précarité (€) :</label>
+                            <input type="number" id="inp_moral" value="800" step="50" oninput="recalc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-400 mb-1">Date d'envoi LRAR :</label>
+                            <input type="date" id="inp_date" value="2026-11-04" onchange="recalc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono focus:border-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Tableau récapitulatif -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                                <span class="font-bold text-white text-sm">Détail des Postes Chiffrés</span>
+                                <span class="text-xs text-rose-400 font-bold font-mono text-base" id="calcTotalGeneral">2 839,92 €</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs">
+                                    <tbody id="calcTableBody" class="divide-y divide-slate-800/60 font-mono">
+                                        <!-- Injecté dynamiquement par renderCalculationResults -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Échéances & Délais -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <span class="font-bold text-amber-400 block mb-1">Délai Mise en Demeure (15j)</span>
+                                <p class="text-slate-300">Échéance amiable : <span id="calcMedDate" class="font-bold text-white font-mono">19/11/2026</span></p>
+                                <p class="text-slate-400 text-[11px]" id="calcMedRemaining">15 jours restants</p>
+                            </div>
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <span class="font-bold text-rose-400 block mb-1">Délai Contentieux TA Nancy (2 mois)</span>
+                                <p class="text-slate-300">Date forclusion : <span id="calcTaDate" class="font-bold text-white font-mono">04/01/2027</span></p>
+                                <p class="text-slate-400 text-[11px]" id="calcTaRemaining">61 jours restants</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3 : BORDEREAU DES PIÈCES (10) -->
+        <div id="content-pieces" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>📁</span>
+                            <span>Bordereau des Pièces Justificatives Numérisées</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Consultez, prévisualisez ou téléchargez individuellement chaque pièce du dossier.</p>
+                    </div>
+                    <button onclick="openMailFolder()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white transition shadow-lg shadow-amber-600/20">
+                        <span>📂 Ouvrir le dossier mail complet</span>
+                    </button>
+                </div>
+
+                <div id="piecesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Injecté dynamiquement par renderPieces -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4 : GUIDE TACTIQUE & NÉGOCIATION -->
+        <div id="content-strategie" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-8">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span>🎯</span>
+                        <span>Guide Tactique & Stratégie de Négociation Avocat</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Comment manœuvrer face à la DRH et obtenir un accord transactionnel rapide et maximal.</p>
+                </div>
+
+                <!-- Paliers de négociation -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                        <span>📊</span>
+                        <span>Grille Tactique du Chiffrage : De la Revendication au Compromis</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                        <div class="p-4 bg-rose-950/20 border border-rose-900/50 rounded-xl space-y-1">
+                            <span class="font-bold text-rose-400 block uppercase">Plafond Mise en Demeure</span>
+                            <span class="text-xl font-black text-white font-mono" id="dispPlafond">2 839,92 €</span>
+                            <p class="text-slate-400 text-[11px] pt-1">Ancrage maximal légal (salaires, rupture privation d'activité, France Travail, préjudice).</p>
+                        </div>
+                        <div class="p-4 bg-emerald-950/20 border border-emerald-900/50 rounded-xl space-y-1">
+                            <span class="font-bold text-emerald-400 block uppercase">Zone d'Accord Cible</span>
+                            <span class="text-xl font-black text-emerald-300 font-mono">1 500 — 1 900 € net</span>
+                            <p class="text-slate-400 text-[11px] pt-1">Protocole transactionnel écrit (Art. 2044 Code civil) + délivrance sous 48h de l'attestation FT.</p>
+                        </div>
+                        <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
+                            <span class="font-bold text-amber-400 block uppercase">Seuil Plancher Absolu</span>
+                            <span class="text-xl font-black text-amber-300 font-mono">1 000 € net</span>
+                            <p class="text-slate-400 text-[11px] pt-1">En-dessous de ce seuil ou sans l'attestation France Travail, refus catégorique et saisine TA.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Script téléphonique -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                        <span>📞</span>
+                        <span>Script d'Entretien Téléphonique (Si la DRH vous appelle)</span>
+                    </h3>
+                    <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl">
+                            <span class="font-bold text-amber-400 block mb-1">Phrase clé d'ouverture :</span>
+                            <p class="italic text-slate-200">
+                                « Bonjour, je prends note de votre appel. Comme vous l'avez constaté dans ma mise en demeure, mon contrat a été signé pour 12 mois fermes jusqu'au 31 août 2026. L'arrêt unilatéral des heures fin janvier pour motif budgétaire m'a privé de mes revenus prévus jusqu'au terme. De plus, la majoration contractuelle de 1,4 % n'a pas été appliquée sur mes 45 heures, et je suis toujours sans attestation France Travail depuis plus de 8 mois. »
+                            </p>
+                        </div>
+                        <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl">
+                            <span class="font-bold text-rose-400 block mb-1">Si la DRH invoque « Les restrictions de budget » ou « C'était juste une vacation » :</span>
+                            <p class="italic text-slate-200">
+                                « Les contraintes budgétaires internes de l'Université ne sont pas opposables à un agent contractuel de droit public titulaire d'un engagement signé jusqu'au 31 août 2026. La jurisprudence constante du Conseil d'État est formelle sur l'indemnisation de la privation d'activité avant terme. »
+                            </p>
+                        </div>
+                        <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl">
+                            <span class="font-bold text-indigo-400 block mb-1">Sur la négociation transactionnelle :</span>
+                            <p class="italic text-slate-200">
+                                « Je reste ouvert à une conciliation amiable par protocole écrit (Art. 2044 Code civil) sous condition d'une indemnité équitable et de la remise immédiate de mon attestation France Travail. Merci de m'adresser votre projet écrit par courriel afin que je l'étudie. »
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5 : TUTORIEL DÉMARCHE ADMINISTRATIVE PAS À PAS -->
+        <div id="content-tuto" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-8">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span>🚀</span>
+                        <span>Tutoriel Pas à Pas : Lancer Votre Démarche Administrative</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Guide chronologique ultra-clair pour envoyer votre mise en demeure, court-circuiter l'inertie et faire valoir vos droits.</p>
+                </div>
+
+                <!-- Timeline des 5 Étapes -->
+                <div class="space-y-6">
+                    <!-- Étape 1 -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-600/20 text-indigo-400 font-black flex items-center justify-center text-sm border border-indigo-500/30">1</span>
+                            <h3 class="font-bold text-white text-sm">Télécharger et préparer les documents</h3>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed pl-11">
+                            Vous disposez d'un dossier pré-assemblé complet contenant la mise en demeure officielle (PDF et DOCX) et toutes les pièces justificatives :
+                        </p>
+                        <div class="pl-11 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between">
+                                <span>📄 Dossier Mail Prêt (avec RIB)</span>
+                                <button onclick="openMailFolder()" class="text-amber-400 font-bold hover:underline">Ouvrir le dossier</button>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between">
+                                <span>📁 Pièces justificatives (10 fichiers)</span>
+                                <button onclick="switchTab('pieces')" class="text-indigo-400 font-bold hover:underline">Voir les pièces</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Étape 2 -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-rose-900/40 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-rose-600/20 text-rose-400 font-black flex items-center justify-center text-sm border border-rose-500/30">2</span>
+                            <h3 class="font-bold text-white text-sm">Envoyer la Lettre Recommandée avec Accusé de Réception (LRAR)</h3>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed pl-11">
+                            L'envoi en LRAR est <strong>obligatoire</strong> pour faire courir les intérêts légaux au taux légal (art. 1231-6 Code civil) et lier le contentieux administratif (art. R. 421-1 CJA).
+                        </p>
+                        <div class="pl-11 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <!-- Option A en ligne -->
+                            <div class="p-4 bg-emerald-950/20 border border-emerald-500/30 rounded-xl space-y-2">
+                                <span class="font-bold text-emerald-400 block">OPTION A (Recommandée - 100% en ligne) :</span>
+                                <p class="text-slate-300">
+                                    Utilisez le service officiel de La Poste en ligne. Uploadez <code class="text-emerald-300">00_LETTRE_Mise_en_Demeure_Universite_Lorraine.pdf</code> :
+                                </p>
+                                <a href="https://www.laposte.fr/lettre-recommandee-en-ligne" target="_blank" class="inline-flex items-center gap-1 text-emerald-300 font-bold underline pt-1">
+                                    <span>🌐 Envoyer via laposte.fr (LRAR en ligne)</span>
+                                </a>
+                            </div>
+
+                            <!-- Option B guichet -->
+                            <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                                <span class="font-bold text-amber-400 block">OPTION B (Au bureau de poste) :</span>
+                                <p class="text-slate-300">
+                                    1. Imprimez la lettre en 2 exemplaires.<br>
+                                    2. Signez au stylo.<br>
+                                    3. Remplissez le bordereau cartonné jaune LRAR et conservez le volet d'envoi.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Adresse Destinataire -->
+                        <div class="pl-11 pt-2">
+                            <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs space-y-1">
+                                <span class="font-bold text-slate-300">Adresse exacte du destinataire à inscrire :</span>
+                                <p class="text-white font-mono">
+                                    Madame la Présidente de l'Université de Lorraine<br>
+                                    Direction de l'Établissement<br>
+                                    34, cours Léopold – CS 25233<br>
+                                    54052 NANCY CEDEX
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Étape 3 -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-400 font-black flex items-center justify-center text-sm border border-amber-500/30">3</span>
+                            <h3 class="font-bold text-white text-sm">Envoyer le double par e-mail (Immédiat)</h3>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed pl-11">
+                            Envoyez immédiatement le double par e-mail avec accusé de lecture à la Présidence et à la Mission Handicap.
+                        </p>
+                        <div class="pl-11 space-y-3 text-xs">
+                            <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
+                                <p><strong>Destinataires (À :) :</strong> <span class="text-indigo-400">helene.boulanger@univ-lorraine.fr</span></p>
+                                <p><strong>Copies (Cc :) :</strong> <span class="text-indigo-400">muriel.decker@univ-lorraine.fr, coline.marteau@univ-lorraine.fr</span></p>
+                                <p><strong>Objet :</strong> <span class="text-amber-300 font-mono">Mise en demeure formelle et demande préalable indemnitaire — Contrat SIHAM UL0000219018 — Jules REYMOND</span></p>
+                            </div>
+
+                            <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-slate-300">Corps du courriel à copier-coller :</span>
+                                    <button onclick="copyEmailTemplate()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-[11px] font-semibold transition">
+                                        📋 Copier l'e-mail
+                                    </button>
+                                </div>
+                                <div id="emailTemplateText" class="p-3 bg-slate-950 rounded border border-slate-800/80 text-slate-300 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">Madame la Présidente,
+
+Veuillez trouver ci-joint, transmise par voie électronique en double de la Lettre Recommandée avec Accusé de Réception (LRAR) postée ce jour à votre attention, ma mise en demeure formelle valant demande préalable d'indemnisation au sens de l'article R. 421-1 du Code de justice administrative et de l'article 1231-6 du Code civil.
+
+Ce dossier concerne l'exécution de mon contrat d'étudiant vacataire n° UL0000219018 (Mission Handicap - Campus IUT Nancy-Charlemagne), l'omission de la majoration contractuelle de 1,4 % sur les 45 heures liquidées, la cessation unilatérale de l'attribution des vacations dès fin janvier 2026 pour prétendu motif budgétaire privant l'agent d'activité jusqu'au terme du 31 août 2026, et la rétention fautive de mes documents sociaux de fin de contrat (notamment l'attestation destinée à France Travail).
+
+Vous trouverez également en pièces jointes le bordereau complet des pièces justificatives (contrat d'engagement signé, bulletins de paie ENSAP, historique des relances restées sans suite et relevé d'identité bancaire).
+
+Restant ouvert à une régularisation rapide par protocole d'accord transactionnel sous un délai de 15 jours, je vous prie d'agréer, Madame la Présidente, l'expression de ma considération distinguée.
+
+Jules REYMOND
+Tél. : 06 32 11 82 74
+8, rue Jean Jaurès, 54390 FROUARD
+Contrat SIHAM : UL0000219018</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Étape 4 -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-purple-600/20 text-purple-400 font-black flex items-center justify-center text-sm border border-purple-500/30">4</span>
+                            <h3 class="font-bold text-white text-sm">Gérer le délai des 15 jours & La négociation DRH</h3>
+                        </div>
+                        <div class="pl-11 space-y-3 text-xs text-slate-300">
+                            <p>Dès réception de la lettre, la Direction des Affaires Juridiques (DAJ) ou la DRH va très probablement vous contacter.</p>
+                            <div class="p-4 bg-indigo-950/20 border border-indigo-500/30 rounded-xl space-y-2">
+                                <span class="font-bold text-indigo-300 block">Les 3 Règles d'Or lors de l'appel :</span>
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li><strong>Ne signez rien au téléphone :</strong> Demandez toujours un document écrit : <em>« Merci de m'adresser votre proposition chiffrée par courriel. »</em></li>
+                                    <li><strong>Zone d'accord cible :</strong> Acceptez un accord transactionnel écrit (Art. 2044 Code civil) s'il est situé entre <strong>1 500 € et 1 900 € net</strong> avec remise sous 48h de l'attestation France Travail.</li>
+                                    <li><strong>Seuil de non-régression :</strong> En dessous de <strong>1 000 € net</strong> ou sans l'attestation France Travail, refusez net et passez à l'étape 5.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Étape 5 -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-rose-900/40 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-rose-600/20 text-rose-400 font-black flex items-center justify-center text-sm border border-rose-500/30">5</span>
+                            <h3 class="font-bold text-white text-sm">Si silence ou refus à J+15 : Saisine gratuite TA Nancy & Médiateur</h3>
+                        </div>
+                        <div class="pl-11 space-y-3 text-xs text-slate-300">
+                            <p>Si aucun accord n'est trouvé dans les 15 jours, vous déclenchez les deux procédures juridiques gratuites :</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                                    <span class="font-bold text-amber-400 block">1. Saisine du Médiateur académique :</span>
+                                    <p class="text-slate-300">
+                                        Envoyez un e-mail avec la mise en demeure à <span class="text-indigo-400 font-mono">ce.mediateur@ac-nancy-metz.fr</span> pour arbitrage institutionnel.
+                                    </p>
+                                </div>
+                                <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                                    <span class="font-bold text-rose-400 block">2. Tribunal Administratif de Nancy (Télérecours) :</span>
+                                    <p class="text-slate-300">
+                                        Dépôt direct et 100% gratuit en ligne sur <a href="https://www.telerecours.fr/" target="_blank" class="text-emerald-400 underline font-bold">telerecours.fr</a> en Référé-provision (L. 521-4 CJA) et Référé mesures utiles (L. 521-3 CJA) pour faire condamner l'Université sous astreinte de 50 €/jour.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-slate-800/80 no-print">
+        Dossier Juridique Contentieux — Jules REYMOND • Moteur légal certifié (CGFP, Décret 86-83, CJA) • Fait à Frouard
+    </footer>
+
+    <!-- App Script -->
+    <script>
+        let dossierData = null;
+
+        // Navigation Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800";
+            });
+
+            const content = document.getElementById('content-' + tabId);
+            const btn = document.getElementById('tab-' + tabId);
+            if (content) content.classList.remove('hidden');
+            if (btn) {
+                btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-600/20";
+            }
+        }
+
+        // Show Toast
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.className = `fixed bottom-6 right-6 z-50 transform transition-all duration-300 translate-y-0 opacity-100 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border text-sm font-medium ${
+                type === 'success' ? 'bg-emerald-950 border-emerald-500/50 text-emerald-200' :
+                type === 'error' ? 'bg-rose-950 border-rose-500/50 text-rose-200' :
+                'bg-slate-900 border-indigo-500/50 text-indigo-200'
+            }`;
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // Open in Word / Folder / PDF
+        async function openMailFolder() {
+            showToast("Ouverture du dossier des pièces jointes pour le mail...", 'info');
+            try {
+                const res = await fetch('/api/open-folder', { method: 'POST' });
+                const json = await res.json();
+                if (json.success) {
+                    showToast("Dossier ouvert dans l'explorateur Windows !", 'success');
+                } else {
+                    showToast("Erreur : " + json.message, 'error');
+                }
+            } catch (err) {
+                showToast("Erreur : " + err.message, 'error');
+            }
+        }
+
+        async function openPdfDocument() {
+            showToast("Ouverture de Mise_en_Demeure_Universite_Lorraine.pdf...", 'info');
+            try {
+                const res = await fetch('/api/open-pdf', { method: 'POST' });
+                const json = await res.json();
+                if (json.success) {
+                    showToast("Document PDF ouvert avec succès !", 'success');
+                } else {
+                    showToast("Erreur : " + json.message, 'error');
+                }
+            } catch (err) {
+                showToast("Erreur communication serveur : " + err.message, 'error');
+            }
+        }
+
+        async function openWordDocument() {
+            showToast("Ouverture de Mise_en_Demeure_Universite_Lorraine.docx dans Word...", 'info');
+            try {
+                const res = await fetch('/api/open-word', { method: 'POST' });
+                const json = await res.json();
+                if (json.success) {
+                    showToast("Document ouvert dans Word !", 'success');
+                } else {
+                    showToast("Erreur : " + json.message, 'error');
+                }
+            } catch (err) {
+                showToast("Erreur communication serveur : " + err.message, 'error');
+            }
+        }
+
+        // Regenerate DOCX
+        async function generateDocx() {
+            const spinner = document.getElementById('regenSpinner');
+            spinner.classList.add('animate-spin');
+            showToast("Génération du document .DOCX et .PDF en cours...", 'info');
+            try {
+                const res = await fetch('/api/generate-docx', { method: 'POST' });
+                const json = await res.json();
+                if (json.success) {
+                    showToast("Documents régénérés avec succès !", 'success');
+                } else {
+                    showToast("Erreur régénération : " + json.message, 'error');
+                }
+            } catch (err) {
+                showToast("Erreur : " + err.message, 'error');
+            } finally {
+                spinner.classList.remove('animate-spin');
+            }
+        }
+
+        // Copy Email template to clipboard
+        function copyEmailTemplate() {
+            const text = document.getElementById('emailTemplateText').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Modèle d'e-mail copié dans le presse-papier !", 'success');
+            }).catch(err => {
+                showToast("Erreur de copie : " + err.message, 'error');
+            });
+        }
+
+        function copyLetterToClipboard() {
+            const text = document.getElementById('letterTextRender').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Texte intégral copié dans le presse-papier !", 'success');
+            }).catch(err => {
+                showToast("Erreur de copie : " + err.message, 'error');
+            });
+        }
+
+        // Document Viewer Modal
+        function openPreview(url, title, ext) {
+            const modal = document.getElementById('previewModal');
+            const frame = document.getElementById('modalFrame');
+            const img = document.getElementById('modalImg');
+            const titleEl = document.getElementById('modalTitle');
+            const dlBtn = document.getElementById('modalDownloadBtn');
+            const icon = document.getElementById('modalIcon');
+
+            titleEl.innerText = title;
+            dlBtn.href = url;
+
+            frame.classList.add('hidden');
+            img.classList.add('hidden');
+
+            if (ext === '.pdf') {
+                frame.src = url;
+                frame.classList.remove('hidden');
+                icon.innerText = '📄';
+            } else if (['.png', '.jpg', '.jpeg'].includes(ext)) {
+                img.src = url;
+                img.classList.remove('hidden');
+                icon.innerText = '🖼️';
+            } else {
+                window.open(url, '_blank');
+                return;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('previewModal');
+            document.getElementById('modalFrame').src = '';
+            document.getElementById('modalImg').src = '';
+            modal.classList.add('hidden');
+        }
+
+        // Dynamic Recalculation
+        async function recalc() {
+            const payload = {
+                paid_hours_liquidated: parseFloat(document.getElementById('inp_paid').value) || 0,
+                hourly_smic_brut: parseFloat(document.getElementById('inp_smic').value) || 0,
+                majoration_pct: parseFloat(document.getElementById('inp_maj').value) || 0,
+                cdd_expulsion_hours: parseFloat(document.getElementById('inp_cdd').value) || 0,
+                damage_docs: parseFloat(document.getElementById('inp_docs').value) || 0,
+                damage_moral: parseFloat(document.getElementById('inp_moral').value) || 0,
+                notification_date: document.getElementById('inp_date').value || "2026-11-04"
+            };
+
+            try {
+                const res = await fetch('/api/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    renderCalculationResults(data.indemnities, data.deadlines);
+                }
+            } catch (e) {
+                console.error("Recalc failed", e);
+            }
+        }
+
+        function renderCalculationResults(ind, dln) {
+            // Update KPI and Main display
+            document.getElementById('kpiTotal').innerText = ind.total_general.toFixed(2) + " €";
+            document.getElementById('dispPlafond').innerText = ind.total_general.toFixed(2) + " €";
+            document.getElementById('calcTotalGeneral').innerText = ind.total_general.toFixed(2) + " €";
+
+            // Update Deadlines
+            document.getElementById('kpiJours').innerText = dln.jours_restants + " jours";
+            document.getElementById('kpiDateLimite').innerText = "Date limite : " + dln.date_limite_recours;
+            document.getElementById('calcMedDate').innerText = dln.date_limite_med;
+            document.getElementById('calcMedRemaining').innerText = dln.jours_restants_med + " jours restants";
+            document.getElementById('calcTaDate').innerText = dln.date_limite_recours;
+            document.getElementById('calcTaRemaining').innerText = dln.jours_restants + " jours restants";
+
+            // Update Breakdown Table
+            const tbody = document.getElementById('calcTableBody');
+            tbody.innerHTML = ind.details.map(item => `
+                <tr class="hover:bg-slate-900/60">
+                    <td class="p-2.5 font-sans">
+                        <span class="font-medium text-slate-200">${item.poste}</span>
+                        <span class="block text-[11px] text-slate-500 font-mono">${item.formule}</span>
+                    </td>
+                    <td class="p-2.5 text-right font-bold ${item.type === 'brut' ? 'text-amber-300' : 'text-rose-300'}">
+                        ${item.montant.toFixed(2)} € ${item.type}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate Pieces Grid
+        function renderPieces(pieces) {
+            const grid = document.getElementById('piecesGrid');
+            grid.innerHTML = pieces.map(p => {
+                const isPdf = p.extension === '.pdf';
+                const isImg = ['.png', '.jpg', '.jpeg'].includes(p.extension);
+                const badge = isPdf ? 'bg-red-500/10 text-red-400 border-red-500/20' :
+                              isImg ? 'bg-purple-500/10 text-purple-400 border-purple-500/20' :
+                              'bg-slate-500/10 text-slate-400 border-slate-500/20';
+
+                return `
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between hover:border-slate-700 transition">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${badge} border font-mono">
+                                    Pièce n° ${p.num} • ${p.extension.replace('.', '').toUpperCase()}
+                                </span>
+                                <span class="text-[11px] text-slate-500 font-mono">${p.size_kb} Ko</span>
+                            </div>
+                            <h4 class="font-bold text-white text-sm mb-1">${p.titre}</h4>
+                            <p class="text-xs text-slate-400 mb-2 leading-relaxed">${p.desc}</p>
+                            <p class="text-[11px] text-indigo-400 font-medium mb-4">Valeur : ${p.importance}</p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                            <button onclick="openPreview('${p.url}', '${p.titre.replace(/'/g, "\\'")}', '${p.extension}')" class="flex-1 py-1.5 px-3 rounded-lg bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white font-semibold text-xs text-center transition">
+                                👁️ Voir
+                            </button>
+                            <a href="${p.url}" target="_blank" download class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
+                                ⬇️ Télécharger
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initial Load
+        async function init() {
+            try {
+                const res = await fetch('/api/dossier');
+                dossierData = await res.json();
+                renderCalculationResults(dossierData.indemnities, dossierData.deadlines);
+                renderPieces(dossierData.pieces);
+            } catch (err) {
+                console.error("Erreur chargement dossier:", err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

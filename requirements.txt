@@ -1,0 +1,2 @@
+# Dépendances pour Dossier Contentieux Étudiant & Actes Juridiques ⚖️
+python-docx
